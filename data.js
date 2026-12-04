@@ -132,5 +132,138 @@ const STORIES = [
       { it: "il dialetto", en: "the dialect", ar: "اللهجة" },
       { it: "la spesa", en: "the shopping, groceries", ar: "المشتريات" }
     ]
+  },
+  {
+    id: "gatta",
+    title: "La gatta del terzo piano",
+    en: "The cat on the third floor",
+    level: "A2",
+    minutes: 2,
+    theme: "Neighbours",
+    img: "story-6.jpg",
+    lines: [
+      { it: "Ogni pomeriggio una gatta arancione si siede sul balcone del terzo piano.", en: "Every afternoon an orange cat sits on the third-floor balcony.", ar: "كل بعد الضهر قطة برتقالي بتقعد على بلكونة الدور التالت." },
+      { it: "Abitava lì da più tempo di me, e lo sapeva bene.", en: "She had lived there longer than me, and she knew it.", ar: "كانت عايشة هناك أطول مني، وكانت عارفة ده كويس." },
+      { it: "Un giorno ho provato a salutarla e lei ha chiuso gli occhi, come per dire: «Va bene, ti accetto».", en: "One day I tried to say hello and she closed her eyes, as if to say: \"All right, I accept you.\"", ar: "يوم حاولت أسلم عليها، قفلت عينيها كأنها بتقول: «ماشي، قبلتك»." },
+      { it: "La padrona si chiama Marta e la domenica prepara il caffè per tutto il palazzo.", en: "Her owner is called Marta and on Sundays she makes coffee for the whole building.", ar: "صاحبتها اسمها مارتا ويوم الحد بتعمل قهوة لكل العمارة." },
+      { it: "Così ho conosciuto i vicini: un professore in pensione, due studentesse e un ragazzo che suona la chitarra.", en: "That is how I met the neighbours: a retired teacher, two students and a boy who plays guitar.", ar: "وكده عرفت الجيران: أستاذ متقاعد، طالبتين، وشاب بيعزف جيتار." },
+      { it: "Adesso, quando torno a casa, guardo sempre in su.", en: "Now, when I come home, I always look up.", ar: "دلوقتي لما أرجع البيت ببصّ لفوق دايمًا." },
+      { it: "Se la gatta è sul balcone, so che qualcuno è in casa.", en: "If the cat is on the balcony, I know someone is home.", ar: "لو القطة على البلكونة، أعرف إن فيه حد في البيت." },
+      { it: "E se non c'è, forse è il momento di bussare alla porta.", en: "And if she is not there, maybe it is time to knock on the door.", ar: "ولو مش موجودة، يمكن يكون الوقت جه إني أخبط على الباب." }
+    ],
+    words: [
+      { it: "la gatta", en: "the (female) cat", ar: "القطة" },
+      { it: "il balcone", en: "the balcony", ar: "البلكونة" },
+      { it: "la padrona", en: "the owner (f.)", ar: "صاحبة المكان" },
+      { it: "in pensione", en: "retired", ar: "متقاعد" },
+      { it: "bussare", en: "to knock", ar: "يخبط" }
+    ]
+  },
+  {
+    id: "farmacia",
+    title: "In farmacia",
+    en: "At the pharmacy",
+    level: "A1",
+    minutes: 1,
+    theme: "Health",
+    img: "story-7.jpg",
+    lines: [
+      { it: "Ieri mattina mi sono svegliato con mal di gola e la febbre.", en: "Yesterday morning I woke up with a sore throat and a fever.", ar: "امبارح الصبح صحيت بوجع في زوري وحرارة." },
+      { it: "Sono andato in farmacia all'angolo.", en: "I went to the pharmacy on the corner.", ar: "رحت للصيدلية اللي على الناصية." },
+      { it: "«Buongiorno, non mi sento bene», ho detto alla farmacista.", en: "\"Good morning, I don't feel well,\" I said to the pharmacist.", ar: "«صباح الخير، مش حاسس نفسي كويس»، قلت للصيدلانية." },
+      { it: "Lei mi ha chiesto se avevo la tosse.", en: "She asked me if I had a cough.", ar: "سألتني لو عندي كحة." },
+      { it: "Le ho risposto che tossivo molto la notte.", en: "I answered that I coughed a lot at night.", ar: "رديت عليها إني بكحّ كتير بالليل." },
+      { it: "Mi ha dato uno sciroppo e delle pastiglie per la gola.", en: "She gave me a syrup and some throat lozenges.", ar: "أدتني شراب وأقراص للحلق." },
+      { it: "«Se la febbre non passa in tre giorni, chiami il medico», ha aggiunto.", en: "\"If the fever doesn't go away in three days, call the doctor,\" she added.", ar: "«لو الحرارة مش نزلت في تلات أيام، كلّم الدكتور»، أضافت." },
+      { it: "È costato undici euro e cinquanta.", en: "It cost eleven euros fifty.", ar: "كلّف حداشر يورو وخمسين." },
+      { it: "Sono tornato a casa, ho bevuto un tè caldo e ho dormito tutto il pomeriggio.", en: "I went back home, drank a hot tea and slept all afternoon.", ar: "رجعت البيت، شربت شاي سخن ونمت طول بعد الضهر." }
+    ],
+    words: [
+      { it: "il mal di gola", en: "a sore throat", ar: "وجع الزور" },
+      { it: "la febbre", en: "the fever", ar: "الحرارة" },
+      { it: "la tosse", en: "the cough", ar: "الكحة" },
+      { it: "lo sciroppo", en: "the syrup", ar: "الشراب" },
+      { it: "il medico", en: "the doctor", ar: "الدكتور" }
+    ]
+  },
+  {
+    id: "pizzeria",
+    title: "Il primo giorno in pizzeria",
+    en: "The first day at the pizzeria",
+    level: "A2",
+    minutes: 2,
+    theme: "Work",
+    img: "story-8.jpg",
+    lines: [
+      { it: "Il mio primo giorno in pizzeria è cominciato alle quattro del pomeriggio.", en: "My first day at the pizzeria started at four in the afternoon.", ar: "أول يوم ليا في البيتزا بدأ الساعة أربعة بعد الضهر." },
+      { it: "Il padrone, Gino, mi ha messo un grembiule e mi ha detto: «Prima guarda, poi fai».", en: "The owner, Gino, put an apron on me and said: \"First watch, then do.\"", ar: "صاحب المكان، جينو، لبّسني مريلة وقاللي: «الأول بصّ، بعدين اعمل»." },
+      { it: "Ho guardato per due ore come si stende la pasta.", en: "I watched for two hours how the dough is stretched.", ar: "بصّيت ساعتين إزاي بيفردوا العجين." },
+      { it: "Le mie prime pizze erano troppo grandi e troppo cotte.", en: "My first pizzas were too big and too well done.", ar: "أول بيتزات ليا كانت كبيرة أوي ومستوية زيادة." },
+      { it: "Gino rideva, ma non si è arrabbiato.", en: "Gino laughed, but he didn't get angry.", ar: "جينو ضحك، بس مااتعصبش." },
+      { it: "Alle nove di sera ho preparato quaranta pizze da solo.", en: "At nine in the evening I made forty pizzas on my own.", ar: "الساعة تسعة بالليل عملت أربعين بيتزا لوحدي." },
+      { it: "Avevo le mani piene di farina e le braccia stanche.", en: "My hands were full of flour and my arms were tired.", ar: "إيديا كانت مليانة دقيق ودراعاتي تعبانة." },
+      { it: "Ma quando un cliente ha detto «Questa è buonissima», mi sono sentito fiero.", en: "But when a customer said \"This is really good,\" I felt proud.", ar: "بس لما زبون قال «دي حلوة أوي»، حسيت بفخر." },
+      { it: "Adesso lavoro lì tre sere alla settimana e la domenica dormo fino a mezzogiorno.", en: "Now I work there three evenings a week and on Sundays I sleep until noon.", ar: "دلوقتي بشتغل هناك تلات ليالي في الأسبوع ويوم الحد بنام لحد الضهر." }
+    ],
+    words: [
+      { it: "il grembiule", en: "the apron", ar: "المريلة" },
+      { it: "stendere", en: "to stretch, to roll out", ar: "يفرد" },
+      { it: "la farina", en: "the flour", ar: "الدقيق" },
+      { it: "stanco", en: "tired", ar: "تعبان" },
+      { it: "fiero", en: "proud", ar: "فخور" }
+    ]
+  },
+  {
+    id: "pioggia",
+    title: "Bicicletta sotto la pioggia",
+    en: "Bicycle in the rain",
+    level: "A2",
+    minutes: 2,
+    theme: "City life",
+    img: "story-9.jpg",
+    lines: [
+      { it: "Ieri sera sono uscita dal lavoro che pioveva.", en: "Yesterday evening I left work and it was raining.", ar: "امبارح بالليل خرجت من الشغل وكانت بتشتي." },
+      { it: "Non avevo l'ombrello, solo una bicicletta vecchia e un cappotto rosso.", en: "I didn't have an umbrella, only an old bicycle and a red coat.", ar: "ماكانش معايا شمسية، بس عجلة قديمة وبالطو أحمر." },
+      { it: "Ho deciso di pedalare lo stesso, perché l'autobus era pieno.", en: "I decided to cycle anyway, because the bus was full.", ar: "قررت أسوق العجلة برضو، لأن الأتوبيس كان مليان." },
+      { it: "L'acqua mi entrava negli occhi e le luci della strada diventavano lunghe.", en: "The water got into my eyes and the street lights became long.", ar: "المية كانت بتدخل في عيني ونور الشارع بيطول." },
+      { it: "A metà strada ho visto un bar aperto e mi sono fermata.", en: "Halfway there I saw an open café and I stopped.", ar: "في نص الطريق شفت كافيه مفتوح ووقفت." },
+      { it: "Ho bevuto una cioccolata calda e ho aspettato dieci minuti.", en: "I drank a hot chocolate and waited ten minutes.", ar: "شربت شوكولاتة سخنة واستنيت عشر دقايق." },
+      { it: "Quando la pioggia è diventata più leggera, sono ripartita.", en: "When the rain became lighter, I set off again.", ar: "لما المطر خفّ، رجعت أكمل." },
+      { it: "A casa ero bagnata fradicia, ma ridevo da sola come una bambina.", en: "At home I was soaked through, but I was laughing to myself like a child.", ar: "في البيت كنت مبلولة لآخر حتة، بس كنت بضحك لوحدي زي طفلة." }
+    ],
+    words: [
+      { it: "l'ombrello", en: "the umbrella", ar: "الشمسية" },
+      { it: "pedalare", en: "to pedal, to cycle", ar: "يسوق عجلة" },
+      { it: "lo stesso", en: "anyway, all the same", ar: "برضو" },
+      { it: "fermarsi", en: "to stop", ar: "يقف" },
+      { it: "bagnato fradicio", en: "soaked through", ar: "مبلول لآخره" }
+    ]
+  },
+  {
+    id: "lago",
+    title: "Una domenica al lago",
+    en: "A Sunday at the lake",
+    level: "A1",
+    minutes: 1,
+    theme: "Free time",
+    img: "story-10.jpg",
+    lines: [
+      { it: "La domenica andiamo al lago con la macchina di mio padre.", en: "On Sundays we go to the lake in my father's car.", ar: "يوم الحد بنروح البحيرة بعربية بابا." },
+      { it: "Partiamo presto, alle sette, perché la strada è lunga.", en: "We leave early, at seven, because the road is long.", ar: "بنطلع بدري، الساعة سبعة، لأن الطريق طويل." },
+      { it: "Portiamo pane, formaggio, pomodori e una bottiglia d'acqua.", en: "We bring bread, cheese, tomatoes and a bottle of water.", ar: "بناخد عيش وجبنة وطماطم وازازة مية." },
+      { it: "Mio fratello piccolo vuole sempre guidare la barca.", en: "My little brother always wants to row the boat.", ar: "أخويا الصغير عايز دايمًا يسوق المركب." },
+      { it: "L'acqua del lago è fredda, ma lui entra lo stesso.", en: "The lake water is cold, but he goes in anyway.", ar: "مية البحيرة باردة، بس هو بينزل برضو." },
+      { it: "Dopo mangiato dormiamo sull'erba all'ombra di un albero.", en: "After eating we sleep on the grass in the shade of a tree.", ar: "بعد الأكل بننام على النجيلة في ضل شجرة." },
+      { it: "Il pomeriggio passa lentamente, senza telefono e senza fretta.", en: "The afternoon passes slowly, without a phone and without hurry.", ar: "بعد الضهر بيعدي بالراحة، من غير تليفون ومن غير عجلة." },
+      { it: "Verso le sei torniamo a casa, stanchi e contenti.", en: "Around six we go back home, tired and happy.", ar: "حوالين الستة بنرجع البيت، تعبانين ومبسوطين." }
+    ],
+    words: [
+      { it: "il lago", en: "the lake", ar: "البحيرة" },
+      { it: "la barca", en: "the boat", ar: "المركب" },
+      { it: "l'ombra", en: "the shade", ar: "الضل" },
+      { it: "lentamente", en: "slowly", ar: "بالراحة" },
+      { it: "la fretta", en: "the hurry", ar: "العجلة" }
+    ]
   }
+
 ];
