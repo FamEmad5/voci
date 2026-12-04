@@ -130,7 +130,13 @@
       s.src = 'au-' + storyId + '.js';
       s.async = true;
       s.onload = function () {
-        var g = window['AUDIO_' + storyId.toUpperCase().replace(/-/g, '_')];
+        var key = 'AUDIO_' + storyId.toUpperCase().replace(/-/g, '_');
+        /* the narration files declare a top-level const, which is a global
+           binding but not a window property, so look it up both ways */
+        var g = window[key];
+        if (!g) {
+          try { g = (0, eval)('typeof ' + key + ' !== "undefined" ? ' + key + ' : null'); } catch (e) { g = null; }
+        }
         if (!g || !g.src) { reject(new Error('no audio')); return; }
         audioCache[storyId] = g;
         resolve(g);
