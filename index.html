@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Voci — Italian, one story at a time</title>
-<meta name="description" content="Read short Italian stories with audio, translation and saved sentences. Works offline, no account.">
+<meta name="description" content="Short Italian stories with recorded audio, a full A1 course with tests, translation, saved sentences and a correction page. Works offline, no account.">
 <meta name="theme-color" content="#FBF6EC">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -19,6 +19,8 @@
     <a class="brand" href="#/">Voci<span class="brand-dot">.</span></a>
     <nav class="nav" aria-label="Main">
       <a href="#/" data-nav="library">Stories</a>
+      <a href="#/corso" data-nav="corso">Corso</a>
+      <a href="#/scrivi" data-nav="scrivi">Scrivi</a>
       <a href="#/saved" data-nav="saved">Saved<span class="count" id="savedCount" aria-live="polite">0</span></a>
       <a href="#/settings" data-nav="settings">Settings</a>
     </nav>
@@ -29,15 +31,19 @@
 <main id="app" tabindex="-1"></main>
 
 <footer class="foot">
-  <p><strong>Voci</strong> — free, no account, works offline. Audio uses your device's Italian voice.</p>
+  <p><strong>Voci</strong> — free, no account, works offline. Stories are read by a recorded studio voice; examples use your device's Italian voice.</p>
 </footer>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Practice"></div>
 
 <script src="data.js"></script>
+<script src="course.js"></script>
+<script src="correct.js"></script>
 <script src="images-a.js"></script>
 <script src="images-b.js"></script>
+<script src="images-c.js"></script>
+<script src="images-d.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
