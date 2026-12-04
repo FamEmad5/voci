@@ -616,14 +616,29 @@
 
   function diffHtml(before, after) {
     var ops = wordDiff(before, after);
-    var out = '';
+    /* group neighbouring changes so a replacement always shows removed-then-added */
+    var groups = [];
+    var cur = null;
     ops.forEach(function (o) {
-      if (/^\s+$/.test(o.v)) { out += o.v; return; }
-      if (o.t === 'same') out += esc(o.v);
-      else if (o.t === 'del') out += '<del>' + esc(o.v) + '</del>';
-      else out += '<ins>' + esc(o.v) + '</ins>';
+      if (o.t === 'same') { cur = null; groups.push({ same: true, items: [o] }); return; }
+      if (!cur) { cur = { same: false, dels: [], adds: [] }; groups.push(cur); }
+      if (o.t === 'del') cur.dels.push(o.v); else cur.adds.push(o.v);
     });
-    return out;
+    var out = '';
+    groups.forEach(function (g) {
+      if (g.same) {
+        g.items.forEach(function (o) {
+          out += /^\s+$/.test(o.v) ? o.v : esc(o.v);
+        });
+        return;
+      }
+      var dels = g.dels.join(' ');
+      var adds = g.adds.join(' ');
+      if (dels) out += '<del>' + esc(dels) + '</del>';
+      if (adds) out += (dels ? ' ' : '') + '<ins>' + esc(adds) + '</ins>';
+      out += ' ';
+    });
+    return out.trim();
   }
 
   function issueListHtml(issues) {
