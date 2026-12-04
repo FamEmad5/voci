@@ -1,13 +1,17 @@
 /* Voci service worker — offline app shell, with updates that actually arrive */
-const VERSION = 'voci-v2';
+const VERSION = 'voci-v3';
 const ASSETS = [
   './',
   'index.html',
   'styles.css',
   'app.js',
   'data.js',
+  'course.js',
+  'correct.js',
   'images-a.js',
   'images-b.js',
+  'images-c.js',
+  'images-d.js',
   'manifest.webmanifest',
   'icon.svg'
 ];
@@ -26,10 +30,13 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+  /* never cache the correction API or anything that is not ours */
+  if (url.origin !== self.location.origin) return;
+
   const isDoc = e.request.mode === 'navigate';
 
   if (isDoc) {
-    /* pages: try the network, fall back to the cached shell offline */
     e.respondWith(
       fetch(e.request)
         .then((res) => {
@@ -42,7 +49,6 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  /* assets: serve from cache, refresh in the background */
   e.respondWith(
     caches.match(e.request).then((hit) => {
       const network = fetch(e.request)
