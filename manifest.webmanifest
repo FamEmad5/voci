@@ -1,0 +1,17 @@
+{
+  "name": "Voci — Italian stories",
+  "short_name": "Voci",
+  "description": "Short Italian stories with read-along audio, translation and saved sentences.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FBF6EC",
+  "theme_color": "#FBF6EC",
+  "lang": "en",
+  "categories": ["education", "books"],
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
