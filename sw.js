@@ -1,17 +1,17 @@
 /* Voci service worker — offline app shell, with updates that actually arrive */
-const VERSION = 'voci-v5';
+const VERSION = 'voci-v6';
 const ASSETS = [
   './',
   'index.html',
-  'styles.css?v=5',
-  'app.js?v=5',
-  'data.js?v=5',
-  'course.js?v=5',
-  'correct.js?v=5',
-  'images-a.js?v=5',
-  'images-b.js?v=5',
-  'images-c.js?v=5',
-  'images-d.js?v=5',
+  'styles.css?v=6',
+  'app.js?v=6',
+  'data.js?v=6',
+  'course.js?v=6',
+  'correct.js?v=6',
+  'images-a.js?v=6',
+  'images-b.js?v=6',
+  'images-c.js?v=6',
+  'images-d.js?v=6',
   'manifest.webmanifest',
   'icon.svg'
 ];
