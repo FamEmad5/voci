@@ -400,3 +400,9 @@ select{
   .pron-target{font-size:18px}
   .corr-text{font-size:16px}
 }
+
+.text-input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;background:#fff;color:inherit;margin-top:8px}
+.row.col{display:block}
+.ai-tip{margin:12px 0}
+.ai-tip [dir=rtl]{margin-top:6px}
+#aiStatus{margin-top:10px;min-height:20px}
