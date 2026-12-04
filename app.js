@@ -103,13 +103,19 @@
 
   function speakLine(text, onend) {
     if (!speech.supported) { if (onend) onend(); return; }
+    var done = false;
+    var finish = function () { if (done) return; done = true; if (onend) onend(); };
+    var words = String(text).split(/\s+/).length;
+    var rate = Number(prefs.rate) || 0.9;
+    /* some browsers never fire onend (paused tab, missing voice pack): don't hang */
+    var guard = setTimeout(finish, Math.max(2500, Math.round(words * 720 / rate)));
     var u = new SpeechSynthesisUtterance(text);
     u.lang = 'it-IT';
     if (speech.voice) u.voice = speech.voice;
-    u.rate = Number(prefs.rate) || 0.9;
+    u.rate = rate;
     u.pitch = 1;
-    u.onend = function () { if (onend) onend(); };
-    u.onerror = function () { if (onend) onend(); };
+    u.onend = function () { clearTimeout(guard); finish(); };
+    u.onerror = function () { clearTimeout(guard); finish(); };
     window.speechSynthesis.speak(u);
   }
 
@@ -184,6 +190,31 @@
     btn.classList.toggle('primary', !player.active);
   }
 
+  function playRecorded(story, a, start, token) {
+    var el = ensureAudio(a.src);
+    player.marks = a.marks;
+    el.currentTime = a.marks[start] || 0;
+    el.playbackRate = Number(prefs.rate) || 1;
+    var onTime = function () {
+      if (token !== player.token) return;
+      highlight(story.id, indexAt(a.marks, el.currentTime));
+    };
+    el.addEventListener('timeupdate', onTime);
+    el.onended = function () {
+      el.removeEventListener('timeupdate', onTime);
+      if (token !== player.token) return;
+      player.active = false;
+      clearHighlight();
+      paintPlayButton();
+      toast('Fine della storia');
+    };
+    /* called straight from the tap so the browser counts it as a user gesture */
+    el.play().catch(function () {
+      el.removeEventListener('timeupdate', onTime);
+      fallbackStoryTTS(story, start, token);
+    });
+  }
+
   function playStory(story, from) {
     stopAll();
     var token = ++player.token;
@@ -193,29 +224,13 @@
     paintPlayButton();
     highlight(story.id, start);
 
+    if (audioCache[story.id]) {
+      playRecorded(story, audioCache[story.id], start, token);
+      return;
+    }
     loadNarration(story.id).then(function (a) {
       if (token !== player.token) return;
-      var el = ensureAudio(a.src);
-      player.marks = a.marks;
-      el.currentTime = a.marks[start] || 0;
-      el.playbackRate = Number(prefs.rate) || 1;
-      var onTime = function () {
-        if (token !== player.token) return;
-        highlight(story.id, indexAt(a.marks, el.currentTime));
-      };
-      el.addEventListener('timeupdate', onTime);
-      el.onended = function () {
-        el.removeEventListener('timeupdate', onTime);
-        if (token !== player.token) return;
-        player.active = false;
-        clearHighlight();
-        paintPlayButton();
-        toast('Fine della storia');
-      };
-      el.play().catch(function () {
-        el.removeEventListener('timeupdate', onTime);
-        fallbackStoryTTS(story, start, token);
-      });
+      playRecorded(story, a, start, token);
     }).catch(function () {
       fallbackStoryTTS(story, start, token);
     });
@@ -241,6 +256,31 @@
     step();
   }
 
+  function playOne(story, a, index, token) {
+    var el = ensureAudio(a.src);
+    var start = a.marks[index] || 0;
+    var end = (index + 1 < a.marks.length) ? a.marks[index + 1] : null;
+    el.currentTime = start;
+    el.playbackRate = Number(prefs.rate) || 1;
+    var onTime = function () {
+      if (token !== player.token) return;
+      if (end !== null && el.currentTime >= end - 0.06) {
+        el.pause();
+        el.removeEventListener('timeupdate', onTime);
+        player.active = false;
+        clearHighlight();
+        paintPlayButton();
+      }
+    };
+    el.addEventListener('timeupdate', onTime);
+    el.onended = function () {
+      el.removeEventListener('timeupdate', onTime);
+      if (token !== player.token) return;
+      player.active = false; clearHighlight(); paintPlayButton();
+    };
+    el.play().catch(function () { speakLine(story.lines[index].it); });
+  }
+
   function playSingle(story, index) {
     stopAll();
     var token = ++player.token;
@@ -248,30 +288,10 @@
     player.storyId = story.id;
     paintPlayButton();
     highlight(story.id, index);
+    if (audioCache[story.id]) { playOne(story, audioCache[story.id], index, token); return; }
     loadNarration(story.id).then(function (a) {
       if (token !== player.token) return;
-      var el = ensureAudio(a.src);
-      var start = a.marks[index] || 0;
-      var end = (index + 1 < a.marks.length) ? a.marks[index + 1] : null;
-      el.currentTime = start;
-      el.playbackRate = Number(prefs.rate) || 1;
-      var onTime = function () {
-        if (token !== player.token) return;
-        if (end !== null && el.currentTime >= end - 0.06) {
-          el.pause();
-          el.removeEventListener('timeupdate', onTime);
-          player.active = false;
-          clearHighlight();
-          paintPlayButton();
-        }
-      };
-      el.addEventListener('timeupdate', onTime);
-      el.onended = function () {
-        el.removeEventListener('timeupdate', onTime);
-        if (token !== player.token) return;
-        player.active = false; clearHighlight(); paintPlayButton();
-      };
-      el.play().catch(function () { speakLine(story.lines[index].it); });
+      playOne(story, a, index, token);
     }).catch(function () {
       speakLine(story.lines[index].it, function () {
         if (token === player.token) { player.active = false; clearHighlight(); paintPlayButton(); }
@@ -1027,6 +1047,8 @@
   }
 
   function wireStory(story) {
+    /* warm the recorded narration so the first tap can start it inside the tap */
+    loadNarration(story.id).then(function (a) { ensureAudio(a.src); }).catch(function () {});
     var playAll = document.getElementById('playAll');
     if (playAll) playAll.onclick = function () {
       if (player.active && player.storyId === story.id) stopAll();
