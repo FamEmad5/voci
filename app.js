@@ -599,7 +599,11 @@
 
     html += '<div class="panel disclosure">';
     html += '<h2>What happens to your text</h2>';
-    html += '<p><b>Spelling check.</b> When you press Corregi, your text is sent once to LanguageTool (api.languagetool.org), a free public service, to look for spelling mistakes. Nothing is stored by Voci. You can turn this off in Settings; the local grammar rules keep working.</p>';
+    if (window.VociAI && VociAI.ready()) {
+      var ac = VociAI.cfg(), ap = VociAI.PROVIDERS[ac.provider];
+      html += '<p><b>AI correction is on.</b> When you press Correggi, your text is sent to ' + esc(ap.label) + ' (' + esc(ap.host) + ') with your own API key. When you press "Ask AI for tips" after a pronunciation try, the target sentence and the words the recogniser heard are sent there too (never audio). ' + esc(ap.dataNote) + ' In this mode LanguageTool is not used. If the AI fails, the built-in rules run on the device.</p>';
+    }
+    html += '<p><b>Spelling check (built-in mode).</b> When you press Corregi and AI is off, your text is sent once to LanguageTool (api.languagetool.org), a free public service, to look for spelling mistakes. Nothing is stored by Voci. You can turn this off in Settings; the local grammar rules keep working.</p>';
     html += '<p><b>Pronunciation.</b> The recording is not saved by Voci. Your browser sends the audio to its own speech service (Google in Chrome) to turn it into text, and only the text comes back.</p>';
     html += '<p><b>Notes</b> stay in this browser only.</p>';
     html += '</div>';
@@ -690,6 +694,28 @@
     if (!text.trim()) { out.innerHTML = '<p class="hint">Write something first.</p>'; return; }
     if (text.length > 8000) { out.innerHTML = '<p class="hint">Keep it under 8000 characters so the free service can handle it.</p>'; return; }
 
+    if (window.VociAI && VociAI.ready()) {
+      out.innerHTML = '<p class="hint">L\'AI sta controllando…</p>';
+      VociAI.correct(text).then(function (r) {
+        draft.corrected = r.corrected;
+        var html = '<div class="corr-head"><h3>Testo corretto</h3><button class="btn small" id="applyCorr" type="button">Use corrected text</button></div>';
+        html += '<div class="corr-text" lang="it">' + diffHtml(text, r.corrected) + '</div>';
+        if (!r.issues.length) html += '<p class="ok-note">' + iconCheck() + ' Nessun errore trovato dall\'AI. It can still miss things, so read it once more.</p>';
+        else { html += '<h3 class="issues-head">' + r.issues.length + ' correzion' + (r.issues.length === 1 ? 'e' : 'i') + '</h3>' + issueListHtml(r.issues); }
+        if (r.tip || r.tipAr) html += '<div class="note ai-tip">' + (r.tip ? '<div>' + esc(r.tip) + '</div>' : '') + (r.tipAr ? '<div lang="ar" dir="rtl">' + esc(r.tipAr) + '</div>' : '') + '</div>';
+        html += '<p class="hint tiny">Checked by AI (' + esc(r.model) + '). AI can be wrong: if a correction looks strange, ask your teacher or compare with the course.</p>';
+        out.innerHTML = html;
+        var ab = document.getElementById('applyCorr');
+        if (ab) ab.onclick = function () { ta.value = r.corrected; draft.text = r.corrected; toast('Correzione applicata'); };
+      }).catch(function (err) {
+        runRuleCorrection(text, ta, out, 'The AI check failed (' + (err && err.message ? err.message : 'error') + '), so the built-in rules were used instead.');
+      });
+      return;
+    }
+    runRuleCorrection(text, ta, out, '');
+  }
+
+  function runRuleCorrection(text, ta, out, notice) {
     out.innerHTML = '<p class="hint">Controllo…</p>';
     var local = VociCorrect.localCheck(text);
     var step1 = VociCorrect.applyIssues(text, local);
@@ -707,6 +733,7 @@
         html += '<h3 class="issues-head">' + issues.length + ' correzion' + (issues.length === 1 ? 'e' : 'i') + '</h3>';
         html += issueListHtml(issues);
       }
+      if (notice) html = '<p class="warn">' + esc(notice) + '</p>' + html;
       if (onlineError) {
         html += '<p class="hint">Online spelling check did not answer (' + esc(onlineError) + '), so only the local rules ran.</p>';
       }
@@ -731,12 +758,53 @@
   /* ---- pronunciation ---- */
   var pron = { rec: null, active: false, mode: 'check' };
 
+  /* In the Android app (Capacitor) the WebView has no speech recogniser, so a small shim
+     gives the same events from the native speech plugin. In a browser nothing changes. */
+  function isNative() {
+    return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  }
+  function NativeSR() {
+    var self = this, P = window.Capacitor.registerPlugin('SpeechRecognition');
+    var last = '', handles = [], ended = false;
+    self.lang = 'it-IT';
+    function cleanup() { handles.forEach(function (h) { try { h.remove(); } catch (e) {} }); handles = []; }
+    function finish() {
+      if (ended) return; ended = true; cleanup();
+      if (last && self.onresult) self.onresult({ resultIndex: 0, results: [Object.assign([{ transcript: last }], { isFinal: true })] });
+      if (self.onend) self.onend();
+    }
+    self.start = function () {
+      P.requestPermissions().then(function (perm) {
+        if (perm && perm.speechRecognition && perm.speechRecognition !== 'granted') {
+          if (self.onerror) self.onerror({ error: 'not-allowed' }); return;
+        }
+        return Promise.all([
+          P.addListener('partialResults', function (d) {
+            var t = d && d.matches && d.matches[0];
+            if (t) { last = t; if (self.onresult) self.onresult({ resultIndex: 0, results: [Object.assign([{ transcript: t }], { isFinal: false })] }); }
+          }),
+          P.addListener('listeningState', function (d) { if (d && d.status === 'stopped') setTimeout(finish, 200); })
+        ]).then(function (hs) {
+          handles = hs;
+          return P.start({ language: self.lang || 'it-IT', maxResults: 1, partialResults: true, popup: false });
+        });
+      }).catch(function (e) {
+        cleanup();
+        if (self.onerror) self.onerror({ error: /permission/i.test(String(e && e.message)) ? 'not-allowed' : 'network' });
+      });
+    };
+    self.stop = function () { P.stop().catch(function () {}); setTimeout(finish, 600); };
+  }
+  function srCtor() {
+    if (isNative()) return NativeSR;
+    return window.SpeechRecognition || window.webkitSpeechRecognition;
+  }
   function srSupport() {
-    return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+    return !!srCtor();
   }
 
   function startRecognition(mode) {
-    var Ctor = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var Ctor = srCtor();
     var out = document.getElementById('pronOut');
     if (!Ctor) {
       out.innerHTML = '<p class="warn">This browser cannot listen. Open Voci in Chrome on Android or Safari on iPhone to use the pronunciation check.</p>';
@@ -817,7 +885,34 @@
     html += '<div class="pron-actions2"><button class="btn small" id="pronListen" type="button">' + iconSpeaker() + 'Ascolta la frase</button>';
     html += '<button class="btn small" id="pronAgain" type="button">Riprova</button></div>';
     html += '<p class="hint tiny">The check only knows which words the recogniser heard. It cannot judge your accent, rhythm or intonation, and a word you said well can still be marked red if the recogniser guessed another word.</p>';
+    if (window.VociAI && VociAI.ready()) html += '<div class="pron-actions2"><button class="btn small primary" id="pronAI" type="button">Ask AI for tips</button></div><div id="pronAIOut"></div>';
     out.innerHTML = html;
+
+    var aiBtn = document.getElementById('pronAI');
+    if (aiBtn) aiBtn.onclick = function () {
+      var box = document.getElementById('pronAIOut');
+      box.innerHTML = '<p class="hint">L\'AI sta guardando…</p>';
+      VociAI.pronounce(target, heard).then(function (r) {
+        var h = '<div class="note ai-tip">';
+        if (r.summary) h += '<div>' + esc(r.summary) + '</div>';
+        if (r.summaryAr) h += '<div lang="ar" dir="rtl">' + esc(r.summaryAr) + '</div>';
+        h += '</div>';
+        if (r.tips.length) {
+          h += '<ul class="issues">';
+          r.tips.forEach(function (t) {
+            h += '<li class="issue style"><div class="issue-fix"><span class="good" lang="it">' + esc(t.word) + '</span>' + (t.heard ? ' <span class="bad" lang="it">' + esc(t.heard) + '</span>' : '') + '</div>';
+            h += '<div class="issue-why">' + esc(t.tip) + '</div>';
+            if (t.tipAr) h += '<div class="issue-ar" lang="ar" dir="rtl">' + esc(t.tipAr) + '</div></li>';
+            else h += '</li>';
+          });
+          h += '</ul>';
+        }
+        h += '<p class="hint tiny">AI (' + esc(r.model) + ') sees only the two texts, not your voice, so these are guesses from what the recogniser heard.</p>';
+        box.innerHTML = h;
+      }).catch(function (err) {
+        box.innerHTML = '<p class="warn">The AI did not answer (' + esc(err && err.message ? err.message : 'error') + ').</p>';
+      });
+    };
 
     var listen = document.getElementById('pronListen');
     if (listen) listen.onclick = function () { speakLine(target); };
@@ -887,6 +982,24 @@
     html += '<div class="panel"><h2>Correction</h2>';
     html += '<div class="row"><div><div class="lbl">Online spelling check</div><div class="hint">Sends your text to LanguageTool (api.languagetool.org) when you press Corregi. Turn it off and only the local grammar rules run.</div></div>';
     html += '<button class="btn" id="onlineToggle" type="button" aria-pressed="' + (prefs.online ? 'true' : 'false') + '">' + (prefs.online ? 'On' : 'Off') + '</button></div></div>';
+
+    var ai = VociAI.cfg(), aip = VociAI.PROVIDERS[ai.provider];
+    html += '<div class="panel" id="aiPanel"><h2>AI correction (your own key)</h2>';
+    html += '<p>Optional. Paste a free API key and Correggi uses a strong AI model, with reasons in English and Arabic. The key stays in this browser or app only. It is not in the code and not on GitHub. The built-in rules are the fallback.</p>';
+    html += '<div class="row"><div><div class="lbl">Service</div></div><div class="seg" id="aiProvider">';
+    Object.keys(VociAI.PROVIDERS).forEach(function (k) {
+      html += '<button type="button" data-prov="' + k + '" aria-pressed="' + (ai.provider === k ? 'true' : 'false') + '">' + esc(VociAI.PROVIDERS[k].label) + '</button>';
+    });
+    html += '</div></div>';
+    html += '<div class="row col"><div><div class="lbl"><label for="aiKey">API key</label></div><div class="hint">Get a free key at <a href="' + aip.keyUrl + '" target="_blank" rel="noopener">' + esc(aip.keyUrl.replace('https://', '')) + '</a>. ' + (ai.key ? 'A key is saved on this device (hidden).' : 'No key saved yet.') + '</div></div>';
+    html += '<input id="aiKey" class="text-input" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + (ai.key ? '•••••••• (saved, paste a new one to replace)' : 'Paste your key here') + '"></div>';
+    html += '<div class="row col"><div><div class="lbl"><label for="aiModel">Model (optional)</label></div><div class="hint">Leave empty for the default (' + esc(aip.models[0]) + '). If a model is busy or missing, Voci tries ' + esc(aip.models.slice(1).join(', ')) + '.</div></div>';
+    html += '<input id="aiModel" class="text-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(ai.model || '') + '" placeholder="' + esc(aip.models[0]) + '"></div>';
+    html += '<div class="write-actions"><button class="btn primary" id="aiSave" type="button">Save and test</button>';
+    html += '<button class="btn" id="aiToggle" type="button" aria-pressed="' + (ai.enabled !== false ? 'true' : 'false') + '">' + (ai.enabled !== false ? 'AI on' : 'AI off') + '</button>';
+    html += '<button class="btn" id="aiRemove" type="button">Remove key</button></div>';
+    html += '<div id="aiStatus" class="hint" role="status"></div>';
+    html += '<div class="note" style="margin-top:12px"><b>What is sent.</b> Only the text you write (and, if you ask for pronunciation tips, the target sentence plus what the recogniser heard), to ' + esc(aip.label) + ' (' + esc(aip.host) + '), only when you press the button. ' + esc(aip.dataNote) + '</div></div>';
 
     html += '<div class="panel"><h2>Your data</h2>';
     html += '<div class="row"><div><div class="lbl">' + saved.length + ' saved sentence' + (saved.length === 1 ? '' : 's') + ' · ' + notes.length + ' note' + (notes.length === 1 ? '' : 's') + '</div><div class="hint">Stored in this browser\'s local storage. Clearing site data deletes them.</div></div>';
@@ -1220,6 +1333,39 @@
       savePrefs();
       toggle.textContent = prefs.online ? 'On' : 'Off';
       toggle.setAttribute('aria-pressed', prefs.online ? 'true' : 'false');
+    };
+
+    var provSeg = document.getElementById('aiProvider');
+    if (provSeg) provSeg.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-prov]');
+      if (!b) return;
+      var c = VociAI.cfg();
+      if (c.provider !== b.getAttribute('data-prov')) { c.provider = b.getAttribute('data-prov'); c.key = ''; c.model = ''; VociAI.save(c); }
+      route();
+    });
+    var aiStatus = document.getElementById('aiStatus');
+    var aiSave = document.getElementById('aiSave');
+    if (aiSave) aiSave.onclick = function () {
+      var c = VociAI.cfg();
+      var k = document.getElementById('aiKey').value.trim();
+      if (k) c.key = k;
+      c.model = document.getElementById('aiModel').value.trim();
+      c.enabled = true;
+      if (!c.key) { aiStatus.textContent = 'Paste a key first.'; return; }
+      VociAI.save(c);
+      document.getElementById('aiKey').value = '';
+      aiStatus.textContent = 'Testing…';
+      VociAI.test().then(function (m) { aiStatus.textContent = 'Works. Using ' + m + '.'; toast('AI connected'); })
+        .catch(function (err) { aiStatus.textContent = 'Saved, but the test failed: ' + (err && err.message ? err.message : 'error') + (err && (err.status === 400 || err.status === 401 || err.status === 403) ? ' (check the key)' : ''); });
+    };
+    var aiToggle = document.getElementById('aiToggle');
+    if (aiToggle) aiToggle.onclick = function () {
+      var c = VociAI.cfg(); c.enabled = c.enabled === false; VociAI.save(c); route();
+    };
+    var aiRemove = document.getElementById('aiRemove');
+    if (aiRemove) aiRemove.onclick = function () {
+      if (!window.confirm('Remove the saved API key from this device?')) return;
+      VociAI.clear(); route(); toast('Key removed');
     };
 
     var e1 = document.getElementById('exportBtn2');
